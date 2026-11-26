@@ -287,13 +287,15 @@ def generate_launch_description():
         "'",
     ])
     modular_description = PythonExpression([
-        "'",
+        "('",
         MODULAR_DESCRIPTION,
         " --use-prismatic-joint' if '",
         LaunchConfiguration("use_prismatic_joint"),
         "' == 'true' else '",
         MODULAR_DESCRIPTION,
-        "'",
+        "') + (' --use-real-tool' if '",
+        LaunchConfiguration("use_real_tool"),
+        "' == 'true' else '')",
     ])
     robot_description_tf = Command([
         'python3 ', modular_description,
@@ -353,6 +355,8 @@ def generate_launch_description():
                               description="Place the gap at the optimized pose relative to the robot from mat_file"),
         DeclareLaunchArgument("use_prismatic_joint", default_value="false",
                               description="Use the prismatic cart block instead of the first yaw joint in concert_with_torch.py"),
+        DeclareLaunchArgument("use_real_tool", default_value="false",
+                              description="Use the real ACEA weld torch"),
         DeclareLaunchArgument("start_front_camera_bridges", default_value="true",
                               description="Start explicit ros_gz_bridge GZ->ROS bridges for the front D435i RGB/depth/camera_info topics"),
         DeclareLaunchArgument("publish_robot_state_tf", default_value="false",

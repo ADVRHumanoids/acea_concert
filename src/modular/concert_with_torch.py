@@ -7,6 +7,10 @@ import xml.etree.ElementTree as ET
 
 from modular.URDF_writer import UrdfWriter
 
+use_real_tool = "--use-real-tool" in sys.argv[1:]
+if use_real_tool:
+    sys.argv.remove("--use-real-tool")
+
 # Support both the current modular API and the older API shipped in some
 # workspaces.  The latter exposes the CLI writer as a module-level function and
 # has no ``quiet`` constructor argument.
@@ -137,11 +141,12 @@ prismatic_dict = urdf_writer.modular_resources_manager.available_modules_dict['e
 prismatic_dict['joints'][0]['control_parameters']['xbot_gz']['pid']['p'] = 5000.0
 prismatic_dict['joints'][0]['control_parameters']['xbot_gz']['pid']['d'] = 80.0
 
-weld_torch_body = urdf_writer.modular_resources_manager.available_modules_dict['experimental/module_weld_torch_dummy_mockup.json']['bodies'][0]
-weld_torch_body['visual'][0]['pose'] = WELD_TORCH_GEOMETRY_POSE
-weld_torch_body['collision'][0]['pose'] = WELD_TORCH_GEOMETRY_POSE
-weld_torch_body['collision'][1]['pose'] = WELD_TORCH_GEOMETRY_POSE
-weld_torch_body['collision'][2]['pose'] = WELD_TORCH_GEOMETRY_POSE
+if not use_real_tool:
+    weld_torch_body = urdf_writer.modular_resources_manager.available_modules_dict['experimental/module_weld_torch_dummy_mockup.json']['bodies'][0]
+    weld_torch_body['visual'][0]['pose'] = WELD_TORCH_GEOMETRY_POSE
+    weld_torch_body['collision'][0]['pose'] = WELD_TORCH_GEOMETRY_POSE
+    weld_torch_body['collision'][1]['pose'] = WELD_TORCH_GEOMETRY_POSE
+    weld_torch_body['collision'][2]['pose'] = WELD_TORCH_GEOMETRY_POSE
 
 if args.use_prismatic_joint:
     data = urdf_writer.add_module('experimental/module_joint_yaw_XL_concert.json', offsets={'x': 0.0, 'y': 0.0, 'z': 0.0, 'roll': 0.0, 'pitch': 0.0, 'yaw': 0.0})
@@ -184,7 +189,9 @@ homing_joint_map[str(data['name'])] = 0.75 if args.use_prismatic_joint else -0.7
 data = urdf_writer.add_module('concert/module_joint_yaw_B_concert.json')    # J6_F
 homing_joint_map[str(data['name'])] = 0.0
 
-if args.use_prismatic_joint:
+if use_real_tool:
+    data = urdf_writer.add_module('experimental/module_weld_torch_acea.json', offsets={'yaw': 0.0})
+elif args.use_prismatic_joint:
     data = urdf_writer.add_module('experimental/module_weld_torch_dummy_mockup.json')
 else:
     data = urdf_writer.add_module('experimental/module_weld_torch_dummy_mockup.json', offsets={'x': 0.0, 'y': 0.0, 'z': 0.0, 'roll': 0.0, 'pitch': 0.0, 'yaw': -1.5707963267948966})
